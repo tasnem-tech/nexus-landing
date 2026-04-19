@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NEXUS — The Future is Now</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --cyan: #00f5ff;
+      --pink: #ff006e;
+      --yellow: #ffe600;
+      --bg: #020408;
+      --bg2: #050d14;
+      --grid: rgba(0,245,255,0.04);
+      --glow-cyan: 0 0 20px rgba(0,245,255,0.6), 0 0 60px rgba(0,245,255,0.2);
+      --glow-pink: 0 0 20px rgba(255,0,110,0.6), 0 0 60px rgba(255,0,110,0.2);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: #c8e8f0;
+      font-family: 'Rajdhani', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── Custom cursor ── */
+    #cursor {
+      position: fixed; width: 12px; height: 12px;
+      background: var(--cyan); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: transform 0.1s, background 0.2s;
+      box-shadow: var(--glow-cyan);
+    }
+    #cursor-ring {
+      position: fixed; width: 36px; height: 36px;
+      border: 1px solid rgba(0,245,255,0.5);
+      border-radius: 50%; pointer-events: none; z-index: 9998;
+      transform: translate(-50%,-50%);
+      transition: transform 0.15s ease, width 0.2s, height 0.2s, border-color 0.2s;
+    }
+    body:has(a:hover) #cursor { background: var(--pink); box-shadow: var(--glow-pink); }
+    body:has(a:hover) #cursor-ring { border-color: var(--pink); width: 50px; height: 50px; }
+
+    /* ── Scanline overlay ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 9990; pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg, transparent, transparent 2px,
+        rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px
+      );
+    }
+
+    /* ── Grid background ── */
+    .grid-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridShift 20s linear infinite;
+    }
+    @keyframes gridShift {
+      from { background-position: 0 0; }
+      to { background-position: 60px 60px; }
+    }
+
+    /* ── Canvas particles ── */
+    #particles { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 3rem;
+      background: linear-gradient(180deg, rgba(2,4,8,0.95) 0%, transparent 100%);
+      border-bottom: 1px solid rgba(0,245,255,0.08);
+      backdrop-filter: blur(4px);
+    }
+    .nav-logo {
+      font-family: 'Orbitron', monospace; font-weight: 900; font-size: 1.4rem;
+      color: var(--cyan); text-decoration: none; letter-spacing: 0.15em;
+      text-shadow: var(--glow-cyan);
+      animation: logoPulse 3s ease-in-out infinite;
+    }
+    @keyframes logoPulse {
+      0%,100% { text-shadow: var(--glow-cyan); }
+      50% { text-shadow: 0 0 40px rgba(0,245,255,1), 0 0 80px rgba(0,245,255,0.4); }
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-family: 'Share Tech Mono', monospace; font-size: 0.8rem;
+      color: rgba(200,232,240,0.6); text-decoration: none;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      transition: color 0.2s, text-shadow 0.2s;
+    }
+    .nav-links a:hover { color: var(--cyan); text-shadow: var(--glow-cyan); }
+    .nav-cta {
+      font-family: 'Orbitron', monospace; font-size: 0.7rem; font-weight: 700;
+      color: var(--bg); background: var(--cyan); padding: 0.6rem 1.4rem;
+      text-decoration: none; letter-spacing: 0.1em; text-transform: uppercase;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+      transition: all 0.2s; box-shadow: var(--glow-cyan);
+    }
+    .nav-cta:hover { background: var(--pink); box-shadow: var(--glow-pink); }
+
+    /* ── HERO ── */
+    #hero {
+      position: relative; z-index: 10;
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+      padding: 6rem 2rem 4rem;
+      overflow: hidden;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Share Tech Mono', monospace; font-size: 0.75rem;
+      color: var(--cyan); letter-spacing: 0.4em; text-transform: uppercase;
+      margin-bottom: 1.5rem; opacity: 0;
+      animation: fadeUp 0.8s ease forwards 0.3s;
+    }
+    .hero-eyebrow::before { content: '[ '; }
+    .hero-eyebrow::after { content: ' ]'; }
+
+    .hero-title {
+      font-family: 'Orbitron', monospace; font-weight: 900;
+      font-size: clamp(3rem, 10vw, 8rem);
+      line-height: 0.95; letter-spacing: -0.02em;
+      margin-bottom: 1rem; position: relative;
+    }
+    .hero-title .line1 {
+      display: block; color: #fff;
+      opacity: 0; animation: fadeUp 0.8s ease forwards 0.5s;
+    }
+    .hero-title .line2 {
+      display: block;
+      background: linear-gradient(135deg, var(--cyan) 0%, var(--pink) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      opacity: 0; animation: fadeUp 0.8s ease forwards 0.7s;
+      position: relative;
+    }
+    .hero-title .line2::after {
+      content: attr(data-text);
+      position: absolute; left: 0; top: 0; width: 100%;
+      background: linear-gradient(135deg, var(--cyan) 0%, var(--pink) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: glitch 4s infinite;
+    }
+    @keyframes glitch {
+      0%,90%,100% { clip-path: none; transform: none; }
+      91% { clip-path: inset(20% 0 60% 0); transform: translate(-4px, 0); }
+      92% { clip-path: inset(60% 0 10% 0); transform: translate(4px, 0); }
+      93% { clip-path: inset(40% 0 40% 0); transform: translate(-2px, 0); }
+      94% { clip-path: none; transform: none; }
+    }
+
+    .hero-sub {
+      font-size: 1.1rem; font-weight: 300; color: rgba(200,232,240,0.6);
+      max-width: 560px; line-height: 1.7; margin-bottom: 3rem;
+      opacity: 0; animation: fadeUp 0.8s ease forwards 0.9s;
+    }
+
+    .hero-buttons {
+      display: flex; gap: 1.2rem; flex-wrap: wrap; justify-content: center;
+      opacity: 0; animation: fadeUp 0.8s ease forwards 1.1s;
+    }
+    .btn-primary {
+      font-family: 'Orbitron', monospace; font-size: 0.75rem; font-weight: 700;
+      color: var(--bg); background: var(--cyan); padding: 1rem 2.4rem;
+      text-decoration: none; letter-spacing: 0.12em; text-transform: uppercase;
+      clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+      box-shadow: var(--glow-cyan); transition: all 0.2s;
+      position: relative; overflow: hidden;
+    }
+    .btn-primary::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transform: translateX(-100%); transition: transform 0.4s;
+    }
+    .btn-primary:hover::before { transform: translateX(100%); }
+    .btn-primary:hover { background: var(--pink); box-shadow: var(--glow-pink); }
+
+    .btn-secondary {
+      font-family: 'Orbitron', monospace; font-size: 0.75rem; font-weight: 700;
+      color: var(--cyan); background: transparent;
+      border: 1px solid rgba(0,245,255,0.4);
+      padding: 1rem 2.4rem; text-decoration: none;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+      transition: all 0.2s;
+    }
+    .btn-secondary:hover {
+      background: rgba(0,245,255,0.1); border-color: var(--cyan);
+      box-shadow: var(--glow-cyan);
+    }
+
+    /* Scroll indicator */
+    .scroll-indicator {
+      position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+      opacity: 0; animation: fadeUp 1s ease forwards 1.5s;
+    }
+    .scroll-indicator span {
+      font-family: 'Share Tech Mono', monospace; font-size: 0.65rem;
+      color: rgba(0,245,255,0.4); letter-spacing: 0.2em; text-transform: uppercase;
+    }
+    .scroll-line {
+      width: 1px; height: 50px;
+      background: linear-gradient(180deg, var(--cyan), transparent);
+      animation: scrollPulse 1.5s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%,100% { opacity: 0.3; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.2); }
+    }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      position: relative; z-index: 10;
+      background: rgba(0,245,255,0.03);
+      border-top: 1px solid rgba(0,245,255,0.1);
+      border-bottom: 1px solid rgba(0,245,255,0.1);
+      padding: 2rem 4rem;
+      display: grid; grid-template-columns: repeat(4,1fr);
+      text-align: center; gap: 2rem;
+    }
+    .stat-item { opacity: 0; transform: translateY(20px); transition: all 0.6s ease; }
+    .stat-item.visible { opacity: 1; transform: translateY(0); }
+    .stat-num {
+      font-family: 'Orbitron', monospace; font-size: 2.4rem; font-weight: 900;
+      color: var(--cyan); display: block;
+      text-shadow: var(--glow-cyan);
+    }
+    .stat-label {
+      font-family: 'Share Tech Mono', monospace; font-size: 0.7rem;
+      color: rgba(200,232,240,0.4); letter-spacing: 0.15em; text-transform: uppercase;
+    }
+
+    /* ── FEATURES ── */
+    #features {
+      position: relative; z-index: 10;
+      padding: 8rem 4rem; max-width: 1200px; margin: 0 auto;
+    }
+    .section-label {
+      font-family: 'Share Tech Mono', monospace; font-size: 0.7rem;
+      color: var(--pink); letter-spacing: 0.35em; text-transform: uppercase;
+      margin-bottom: 0.75rem; display: block;
+    }
+    .section-title {
+      font-family: 'Orbitron', monospace; font-weight: 900;
+      font-size: clamp(1.8rem, 4vw, 3rem); color: #fff;
+      margin-bottom: 4rem; line-height: 1.1;
+    }
+    .section-title span { color: var(--cyan); }
+
+    .features-grid {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem;
+    }
+    .feature-card {
+      background: rgba(0,245,255,0.02);
+      border: 1px solid rgba(0,245,255,0.08);
+      padding: 2rem; position: relative; overflow: hidden;
+      clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+      transition: all 0.3s; opacity: 0; transform: translateY(30px);
+    }
+    .feature-card.visible { opacity: 1; transform: translateY(0); }
+    .feature-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(0,245,255,0.06) 0%, transparent 60%);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .feature-card:hover { border-color: rgba(0,245,255,0.3); box-shadow: var(--glow-cyan); }
+    .feature-card:hover::before { opacity: 1; }
+    .feature-card:nth-child(even):hover { border-color: rgba(255,0,110,0.3); box-shadow: var(--glow-pink); }
+
+    .feature-icon {
+      font-size: 2rem; margin-bottom: 1.2rem; display: block;
+      filter: drop-shadow(0 0 8px var(--cyan));
+    }
+    .feature-card:nth-child(even) .feature-icon { filter: drop-shadow(0 0 8px var(--pink)); }
+    .feature-title {
+      font-family: 'Orbitron', monospace; font-size: 0.9rem; font-weight: 700;
+      color: #fff; margin-bottom: 0.75rem; letter-spacing: 0.05em;
+    }
+    .feature-desc {
+      font-size: 0.95rem; color: rgba(200,232,240,0.5); line-height: 1.7;
+    }
+    .feature-num {
+      position: absolute; top: 1.2rem; right: 1.5rem;
+      font-family: 'Share Tech Mono', monospace; font-size: 0.65rem;
+      color: rgba(0,245,255,0.2); letter-spacing: 0.1em;
+    }
+
+    /* ── TERMINAL SECTION ── */
+    #terminal-section {
+      position: relative; z-index: 10;
+      padding: 6rem 4rem; background: rgba(0,245,255,0.02);
+      border-top: 1px solid rgba(0,245,255,0.06);
+      border-bottom: 1px solid rgba(0,245,255,0.06);
+    }
+    .terminal-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+    .terminal-window {
+      background: #060e14; border: 1px solid rgba(0,245,255,0.15);
+      border-radius: 4px; overflow: hidden;
+      box-shadow: var(--glow-cyan), inset 0 0 60px rgba(0,245,255,0.02);
+      opacity: 0; transform: translateX(-40px); transition: all 0.8s ease;
+    }
+    .terminal-window.visible { opacity: 1; transform: translateX(0); }
+    .terminal-bar {
+      display: flex; align-items: center; gap: 6px;
+      padding: 0.7rem 1rem;
+      background: rgba(0,245,255,0.05);
+      border-bottom: 1px solid rgba(0,245,255,0.1);
+    }
+    .t-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .t-dot:nth-child(1) { background: #ff5f57; }
+    .t-dot:nth-child(2) { background: #febc2e; }
+    .t-dot:nth-child(3) { background: #28c840; }
+    .t-title { font-family: 'Share Tech Mono', monospace; font-size: 0.7rem; color: rgba(0,245,255,0.4); margin-left: auto; }
+    .terminal-body { padding: 1.5rem; font-family: 'Share Tech Mono', monospace; font-size: 0.82rem; line-height: 2; }
+    .t-line { display: block; opacity: 0; }
+    .t-line.show { animation: typeIn 0.05s forwards; }
+    @keyframes typeIn { to { opacity: 1; } }
+    .t-prompt { color: var(--cyan); }
+    .t-cmd { color: #fff; }
+    .t-output { color: rgba(200,232,240,0.5); padding-left: 1rem; display: block; }
+    .t-success { color: #00ff88; }
+    .t-cursor {
+      display: inline-block; width: 8px; height: 14px;
+      background: var(--cyan); vertical-align: middle; margin-left: 2px;
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    .terminal-text-side { opacity: 0; transform: translateX(40px); transition: all 0.8s ease 0.2s; }
+    .terminal-text-side.visible { opacity: 1; transform: translateX(0); }
+
+    /* ── SHOWCASE ── */
+    #showcase {
+      position: relative; z-index: 10;
+      padding: 8rem 4rem; max-width: 1200px; margin: 0 auto;
+    }
+    .showcase-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1.5rem; margin-top: 4rem; }
+    .showcase-card {
+      position: relative; overflow: hidden; cursor: pointer;
+      aspect-ratio: 16/9;
+      border: 1px solid rgba(0,245,255,0.08);
+      opacity: 0; transform: scale(0.95); transition: all 0.6s ease;
+    }
+    .showcase-card.visible { opacity: 1; transform: scale(1); }
+    .showcase-card:first-child { grid-column: span 2; aspect-ratio: 21/9; }
+    .showcase-bg {
+      position: absolute; inset: 0;
+      transition: transform 0.5s ease;
+    }
+    .showcase-card:hover .showcase-bg { transform: scale(1.05); }
+    .showcase-bg-1 {
+      background: linear-gradient(135deg, #020408 0%, #0d1f2d 50%, #031a26 100%);
+    }
+    /* Animated grid inside showcase cards */
+    .showcase-bg-1::before {
+      content: ''; position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(0,245,255,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,245,255,0.06) 1px, transparent 1px);
+      background-size: 30px 30px;
+    }
+    .showcase-bg-2 { background: radial-gradient(ellipse at 30% 50%, #1a0520 0%, #020408 70%); }
+    .showcase-bg-3 { background: linear-gradient(225deg, #0a1520 0%, #020408 60%, #1a0810 100%); }
+    .showcase-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, transparent 30%, rgba(2,4,8,0.95) 100%);
+      padding: 1.5rem;
+      display: flex; flex-direction: column; justify-content: flex-end;
+    }
+    .showcase-tag {
+      font-family: 'Share Tech Mono', monospace; font-size: 0.65rem;
+      color: var(--cyan); letter-spacing: 0.2em; text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+    .showcase-name {
+      font-family: 'Orbitron', monospace; font-weight: 700;
+      font-size: 1.1rem; color: #fff;
+    }
+    /* Animated elements inside showcase cards */
+    .showcase-anim { position: absolute; inset: 0; overflow: hidden; }
+    .hex {
+      position: absolute; border: 1px solid rgba(0,245,255,0.15);
+      width: 80px; height: 92px;
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      animation: hexFloat 6s ease-in-out infinite;
+    }
+    @keyframes hexFloat {
+      0%,100% { transform: translateY(0) rotate(0deg); opacity: 0.3; }
+      50% { transform: translateY(-20px) rotate(10deg); opacity: 0.7; }
+    }
+    .data-line {
+      position: absolute; height: 1px; background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      animation: dataFlow 3s linear infinite;
+    }
+    @keyframes dataFlow {
+      from { transform: translateX(-100%); opacity: 0; }
+      50% { opacity: 1; }
+      to { transform: translateX(200%); opacity: 0; }
+    }
+    .orb {
+      position: absolute; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,0,110,0.3) 0%, transparent 70%);
+      animation: orbPulse 4s ease-in-out infinite;
+    }
+    @keyframes orbPulse {
+      0%,100% { transform: scale(1); opacity: 0.5; }
+      50% { transform: scale(1.3); opacity: 0.9; }
+    }
+    .circuit-line {
+      position: absolute; stroke: rgba(0,245,255,0.2); stroke-width: 1; fill: none;
+    }
+
+    /* ── CTA SECTION ── */
+    #cta {
+      position: relative; z-index: 10;
+      padding: 10rem 4rem; text-align: center; overflow: hidden;
+    }
+    #cta::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 50%, rgba(0,245,255,0.06) 0%, transparent 70%);
+    }
+    .cta-glitch {
+      font-family: 'Orbitron', monospace; font-weight: 900;
+      font-size: clamp(2rem, 6vw, 5rem);
+      color: #fff; margin-bottom: 1.5rem; position: relative;
+      opacity: 0; transform: translateY(30px); transition: all 0.8s ease;
+    }
+    .cta-glitch.visible { opacity: 1; transform: translateY(0); }
+    .cta-sub {
+      font-size: 1.1rem; color: rgba(200,232,240,0.5); margin-bottom: 3rem;
+      opacity: 0; transition: all 0.8s ease 0.2s;
+    }
+    .cta-sub.visible { opacity: 1; }
+    .cta-form {
+      display: flex; gap: 0; max-width: 480px; margin: 0 auto;
+      opacity: 0; transition: all 0.8s ease 0.4s;
+    }
+    .cta-form.visible { opacity: 1; }
+    .cta-input {
+      flex: 1; background: rgba(0,245,255,0.04);
+      border: 1px solid rgba(0,245,255,0.2); border-right: none;
+      color: #fff; font-family: 'Share Tech Mono', monospace; font-size: 0.85rem;
+      padding: 1rem 1.2rem; outline: none;
+      transition: border-color 0.2s;
+    }
+    .cta-input:focus { border-color: var(--cyan); }
+    .cta-input::placeholder { color: rgba(200,232,240,0.3); }
+    .cta-btn {
+      font-family: 'Orbitron', monospace; font-size: 0.7rem; font-weight: 700;
+      background: var(--cyan); color: var(--bg); border: none;
+      padding: 1rem 1.8rem; cursor: none; letter-spacing: 0.1em;
+      text-transform: uppercase; transition: all 0.2s;
+    }
+    .cta-btn:hover { background: var(--pink); }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative; z-index: 10;
+      border-top: 1px solid rgba(0,245,255,0.08);
+      padding: 3rem 4rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .footer-logo {
+      font-family: 'Orbitron', monospace; font-weight: 900; font-size: 1.1rem;
+      color: var(--cyan);
+    }
+    .footer-links { display: flex; gap: 2rem; }
+    .footer-links a {
+      font-family: 'Share Tech Mono', monospace; font-size: 0.7rem;
+      color: rgba(200,232,240,0.3); text-decoration: none;
+      letter-spacing: 0.1em; transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--cyan); }
+    .footer-copy {
+      font-family: 'Share Tech Mono', monospace; font-size: 0.65rem;
+      color: rgba(200,232,240,0.2); letter-spacing: 0.1em;
+    }
+
+    /* ── Corner decorations ── */
+    .corner-deco {
+      position: absolute; width: 20px; height: 20px; pointer-events: none;
+    }
+    .corner-deco::before, .corner-deco::after {
+      content: ''; position: absolute;
+      background: var(--cyan); box-shadow: 0 0 6px var(--cyan);
+    }
+    .corner-deco::before { width: 100%; height: 1px; top: 0; left: 0; }
+    .corner-deco::after { width: 1px; height: 100%; top: 0; left: 0; }
+    .corner-deco.tr { top: 0; right: 0; transform: scaleX(-1); }
+    .corner-deco.bl { bottom: 0; left: 0; transform: scaleY(-1); }
+    .corner-deco.br { bottom: 0; right: 0; transform: scale(-1); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media(max-width: 900px) {
+      .features-grid { grid-template-columns: 1fr; }
+      .stats-bar { grid-template-columns: repeat(2,1fr); padding: 2rem; }
+      .showcase-grid { grid-template-columns: 1fr; }
+      .showcase-card:first-child { grid-column: span 1; }
+      .terminal-inner { grid-template-columns: 1fr; gap: 3rem; }
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      #features, #showcase, #cta, footer { padding: 4rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div class="grid-bg"></div>
+<canvas id="particles"></canvas>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">NX//SYS</a>
+  <ul class="nav-links">
+    <li><a href="#features">Systems</a></li>
+    <li><a href="#terminal-section">Protocol</a></li>
+    <li><a href="#showcase">Matrix</a></li>
+    <li><a href="#cta">Access</a></li>
+  </ul>
+  <a href="#cta" class="nav-cta">Initialize</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="corner-deco" style="top:80px;left:40px"></div>
+  <div class="corner-deco tr" style="top:80px;right:40px"></div>
+
+  <p class="hero-eyebrow">System Online — v4.2.0</p>
+  <h1 class="hero-title">
+    <span class="line1">ENTER THE</span>
+    <span class="line2" data-text="NEXUS">NEXUS</span>
+  </h1>
+  <p class="hero-sub">
+    Next-generation cybernetic infrastructure for those who build the future.
+    Zero latency. Infinite scale. Total control.
+  </p>
+  <div class="hero-buttons">
+    <a href="#features" class="btn-primary">Access System</a>
+    <a href="#showcase" class="btn-secondary">View Matrix</a>
+  </div>
+
+  <div class="scroll-indicator">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar" id="stats">
+  <div class="stat-item">
+    <span class="stat-num" data-target="99.9">0</span>
+    <span class="stat-label">% Uptime</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num" data-target="2.4">0</span>
+    <span class="stat-label">ms Latency</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num" data-target="140">0</span>
+    <span class="stat-label">K+ Nodes</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num" data-target="512">0</span>
+    <span class="stat-label">TB Throughput</span>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <span class="section-label">// Core Systems</span>
+  <h2 class="section-title">Built for the<br><span>Next Frontier</span></h2>
+  <div class="features-grid">
+    <div class="feature-card">
+      <span class="feature-num">01</span>
+      <span class="feature-icon">⚡</span>
+      <h3 class="feature-title">Neural Processing</h3>
+      <p class="feature-desc">Quantum-accelerated pipelines that process data at the speed of thought. Sub-millisecond response times at any scale.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-num">02</span>
+      <span class="feature-icon">🛡</span>
+      <h3 class="feature-title">Cipher Shield</h3>
+      <p class="feature-desc">Military-grade encryption with zero-knowledge architecture. Your data is invisible — even to us.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-num">03</span>
+      <span class="feature-icon">🌐</span>
+      <h3 class="feature-title">Grid Network</h3>
+      <p class="feature-desc">Distributed mesh across 47 global nodes. Infinite redundancy, zero single points of failure.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-num">04</span>
+      <span class="feature-icon">◈</span>
+      <h3 class="feature-title">Holo Interface</h3>
+      <p class="feature-desc">Adaptive UI that morphs to your workflow. Context-aware, gesture-driven, always intuitive.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-num">05</span>
+      <span class="feature-icon">∞</span>
+      <h3 class="feature-title">Infinite Scale</h3>
+      <p class="feature-desc">Elastic infrastructure that expands with demand. From startup to megacorp — same performance.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-num">06</span>
+      <span class="feature-icon">◉</span>
+      <h3 class="feature-title">Deep Analytics</h3>
+      <p class="feature-desc">Real-time intelligence layer that sees patterns before they emerge. Predictive, not reactive.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TERMINAL -->
+<section id="terminal-section">
+  <div class="terminal-inner">
+    <div class="terminal-window" id="term-win">
+      <div class="terminal-bar">
+        <div class="t-dot"></div><div class="t-dot"></div><div class="t-dot"></div>
+        <span class="t-title">nexus_init.sh</span>
+      </div>
+      <div class="terminal-body" id="term-body">
+        <span class="t-line"><span class="t-prompt">nexus@system:~$ </span><span class="t-cmd">./init --mode production</span></span>
+        <span class="t-line t-output">▸ Establishing secure channel...</span>
+        <span class="t-line t-output">▸ Loading neural modules [████████████] 100%</span>
+        <span class="t-line t-output">▸ Syncing distributed nodes (47/47)</span>
+        <span class="t-line t-success">✓ Grid connection established</span>
+        <span class="t-line t-success">✓ Cipher Shield active</span>
+        <span class="t-line t-success">✓ All systems nominal</span>
+        <span class="t-line"><span class="t-prompt">nexus@system:~$ </span><span class="t-cmd">status --live</span></span>
+        <span class="t-line t-output">  CPU: ▓▓▓▓▓▓░░  74%</span>
+        <span class="t-line t-output">  MEM: ▓▓▓▓░░░░  51%</span>
+        <span class="t-line t-output">  NET: ▓▓▓▓▓▓▓░  89% ↑↑</span>
+        <span class="t-line"><span class="t-prompt">nexus@system:~$ </span><span class="t-cursor"></span></span>
+      </div>
+    </div>
+    <div class="terminal-text-side" id="term-text">
+      <span class="section-label">// Protocol</span>
+      <h2 class="section-title" style="margin-bottom:1.5rem">Deploy in<br><span>Seconds</span></h2>
+      <p style="color:rgba(200,232,240,0.55);line-height:1.8;margin-bottom:2rem;font-size:1rem">
+        One command to initialise your entire infrastructure stack. No configuration files. No DevOps team required. Just pure velocity.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:1rem">
+        <div style="display:flex;align-items:center;gap:1rem">
+          <div style="width:6px;height:6px;background:var(--cyan);box-shadow:var(--glow-cyan);flex-shrink:0"></div>
+          <span style="font-size:0.95rem;color:rgba(200,232,240,0.6)">Automated deployment pipeline</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:1rem">
+          <div style="width:6px;height:6px;background:var(--cyan);box-shadow:var(--glow-cyan);flex-shrink:0"></div>
+          <span style="font-size:0.95rem;color:rgba(200,232,240,0.6)">Zero-downtime rollbacks</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:1rem">
+          <div style="width:6px;height=6px;background:var(--cyan);box-shadow:var(--glow-cyan);flex-shrink:0"></div>
+          <span style="font-size:0.95rem;color:rgba(200,232,240,0.6)">Live monitoring & alerts</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SHOWCASE -->
+<section id="showcase">
+  <span class="section-label">// Matrix</span>
+  <h2 class="section-title">Explore the<br><span>Grid</span></h2>
+  <div class="showcase-grid">
+    <div class="showcase-card">
+      <div class="showcase-bg showcase-bg-1">
+        <div class="showcase-anim" id="anim1"></div>
+      </div>
+      <div class="showcase-overlay">
+        <span class="showcase-tag">Featured</span>
+        <span class="showcase-name">Neural Command Center</span>
+      </div>
+    </div>
+    <div class="showcase-card">
+      <div class="showcase-bg showcase-bg-2">
+        <div class="showcase-anim" id="anim2"></div>
+      </div>
+      <div class="showcase-overlay">
+        <span class="showcase-tag">System</span>
+        <span class="showcase-name">Cipher Vault</span>
+      </div>
+    </div>
+    <div class="showcase-card">
+      <div class="showcase-bg showcase-bg-3">
+        <div class="showcase-anim" id="anim3"></div>
+      </div>
+      <div class="showcase-overlay">
+        <span class="showcase-tag">Network</span>
+        <span class="showcase-name">Grid Topology</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <h2 class="cta-glitch" id="cta-title">Ready to<br>Initialize?</h2>
+  <p class="cta-sub" id="cta-sub">Join 140,000+ operators on the grid. First 30 days free.</p>
+  <div class="cta-form" id="cta-form">
+    <input class="cta-input" type="email" placeholder="operator@nexus.sys"/>
+    <button class="cta-btn">Access</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">NX//SYS</span>
+  <div class="footer-links">
+    <a href="#">Protocol</a>
+    <a href="#">Systems</a>
+    <a href="#">Grid</a>
+    <a href="#">Access</a>
+  </div>
+  <span class="footer-copy">© 2077 NEXUS SYSTEMS. ALL RIGHTS RESERVED.</span>
+</footer>
+
+<script>
+// ── Cursor ──
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  setTimeout(() => {
+    ring.style.left = e.clientX + 'px';
+    ring.style.top = e.clientY + 'px';
+  }, 80);
+});
+
+// ── Particles ──
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * W;
+    this.y = Math.random() * H;
+    this.vx = (Math.random() - 0.5) * 0.4;
+    this.vy = (Math.random() - 0.5) * 0.4;
+    this.alpha = Math.random() * 0.4 + 0.1;
+    this.size = Math.random() * 1.5 + 0.5;
+    this.color = Math.random() > 0.7 ? '#ff006e' : '#00f5ff';
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy;
+    if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
+  }
+  draw() {
+    ctx.save();
+    ctx.globalAlpha = this.alpha;
+    ctx.fillStyle = this.color;
+    ctx.shadowBlur = 6; ctx.shadowColor = this.color;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+for (let i = 0; i < 120; i++) particles.push(new Particle());
+
+function drawConnections() {
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 120) {
+        ctx.save();
+        ctx.globalAlpha = (1 - dist/120) * 0.08;
+        ctx.strokeStyle = '#00f5ff';
+        ctx.lineWidth = 0.5;
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+}
+
+function animate() {
+  ctx.clearRect(0, 0, W, H);
+  drawConnections();
+  particles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animate);
+}
+animate();
+
+// ── Scroll animations ──
+const observer = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      if (e.target.classList.contains('feature-card')) {
+        const idx = [...document.querySelectorAll('.feature-card')].indexOf(e.target);
+        setTimeout(() => e.target.classList.add('visible'), idx * 100);
+      } else if (e.target.classList.contains('stat-item')) {
+        const idx = [...document.querySelectorAll('.stat-item')].indexOf(e.target);
+        setTimeout(() => {
+          e.target.classList.add('visible');
+          animateStat(e.target);
+        }, idx * 150);
+      } else {
+        e.target.classList.add('visible');
+        if (e.target.id === 'term-win') startTerminal();
+      }
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.feature-card, .stat-item, .showcase-card, .terminal-window, .terminal-text-side, .cta-glitch, .cta-sub, .cta-form').forEach(el => observer.observe(el));
+
+// ── Stat counter ──
+function animateStat(el) {
+  const num = el.querySelector('.stat-num');
+  const target = parseFloat(num.dataset.target);
+  const isDecimal = target % 1 !== 0;
+  let start = 0, duration = 1600;
+  const startTime = performance.now();
+  function tick(now) {
+    const p = Math.min((now - startTime) / duration, 1);
+    const ease = 1 - Math.pow(1 - p, 3);
+    const val = ease * target;
+    num.textContent = isDecimal ? val.toFixed(1) : Math.floor(val);
+    if (p < 1) requestAnimationFrame(tick);
+    else num.textContent = isDecimal ? target.toFixed(1) : target;
+  }
+  requestAnimationFrame(tick);
+}
+
+// ── Terminal typewriter ──
+let termStarted = false;
+function startTerminal() {
+  if (termStarted) return; termStarted = true;
+  const lines = document.querySelectorAll('#term-body .t-line');
+  lines.forEach((line, i) => {
+    setTimeout(() => line.classList.add('show'), i * 220);
+  });
+}
+
+// ── Showcase animations ──
+function buildAnim1() {
+  const el = document.getElementById('anim1');
+  for (let i = 0; i < 8; i++) {
+    const h = document.createElement('div');
+    h.className = 'hex';
+    h.style.cssText = `left:${10+i*12}%;top:${10+Math.sin(i)*30}%;animation-delay:${i*0.4}s;animation-duration:${4+i*0.5}s;border-color:rgba(0,245,255,${0.1+i*0.03})`;
+    el.appendChild(h);
+  }
+  for (let i = 0; i < 5; i++) {
+    const dl = document.createElement('div');
+    dl.className = 'data-line';
+    dl.style.cssText = `top:${20+i*15}%;width:${30+i*10}%;left:0;animation-delay:${i*0.6}s;animation-duration:${2+i*0.3}s`;
+    el.appendChild(dl);
+  }
+}
+function buildAnim2() {
+  const el = document.getElementById('anim2');
+  const orb = document.createElement('div');
+  orb.className = 'orb';
+  orb.style.cssText = 'width:200px;height:200px;left:20%;top:10%;animation-duration:3s';
+  el.appendChild(orb);
+  for (let i = 0; i < 3; i++) {
+    const dl = document.createElement('div');
+    dl.className = 'data-line';
+    dl.style.cssText = `top:${30+i*20}%;width:60%;left:0;background:linear-gradient(90deg,transparent,rgba(255,0,110,0.6),transparent);animation-delay:${i*0.8}s`;
+    el.appendChild(dl);
+  }
+}
+function buildAnim3() {
+  const el = document.getElementById('anim3');
+  for (let i = 0; i < 12; i++) {
+    const dl = document.createElement('div');
+    dl.className = 'data-line';
+    dl.style.cssText = `top:${5+i*8}%;width:${20+Math.random()*50}%;left:0;animation-delay:${i*0.25}s;animation-duration:${1.5+Math.random()}s;opacity:0.4`;
+    el.appendChild(dl);
+  }
+}
+buildAnim1(); buildAnim2(); buildAnim3();
+
+// ── CTA button flash ──
+document.querySelector('.cta-btn').addEventListener('click', function() {
+  const inp = document.querySelector('.cta-input');
+  if (inp.value) {
+    this.textContent = '✓ GRANTED';
+    this.style.background = '#00ff88';
+    setTimeout(() => { this.textContent = 'Access'; this.style.background = ''; inp.value = ''; }, 2000);
+  }
+});
+</script>
+</body>
+</html>
